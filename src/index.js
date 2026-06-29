@@ -4,7 +4,7 @@ import 'dotenv/config';
 
 const app = express();
 const port = process.env.PORT || 3300;
-
+// 中间件通过express.json()解析JSON请求体，将解析后的结果赋值给req.body属性
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 // 创建一个心跳接口，用于检查服务是否正常
