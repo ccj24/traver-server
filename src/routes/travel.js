@@ -1,7 +1,8 @@
 import express from "express";
+import travelService from "../services/travelService.js";
 const router = express.Router();
 
-router.post("/recommend", (req, res) => {
+router.post("/recommend", async(req, res) => {
   const { city, budget, days } = req.body;
   if (!city || !budget || !days) {
     return res.status(400).json({
@@ -9,10 +10,10 @@ router.post("/recommend", (req, res) => {
       error: "缺少必要的参数：city, budget, days",
     });
   }
-  //   res.json({
-  //     message: '推荐景点',
-  //     timestamp: new Date().toISOString(),
-  //   })
+  
+  const response=await travelService.recommend(city, budget, days);
+  return res.json(response);
+
 });
 
 router.post("/chat", (req, res) => {
