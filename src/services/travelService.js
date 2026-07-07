@@ -1,6 +1,8 @@
+import dotenv from "dotenv";
+dotenv.config();
 import { ChatOpenAI } from "@langchain/openai";
 import { HumanMessage } from "@langchain/core/messages";
-import dotenv from "dotenv";
+
 class TravelService {
   constructor() {
     this.llm = null;
@@ -33,6 +35,10 @@ class TravelService {
   async recommend(city, budget, days) {
     if (budget < 100 || days < 1 || days > 30) {
       throw new Error("预算不能低于100元，天数必须在1到30天之间");
+      return {
+        success: false,
+        error: "预算不能低于100元，天数必须在1到30天之间",
+      };
     }
     // 提示语数据
     const message = this.getTravelPrompt(city, budget, days);
@@ -41,7 +47,20 @@ class TravelService {
       const response = await this.llm.invoke(message);
       // 获取大模型返回的内容
       const fullResponse = response.content || "";
-      console.log(response);
+      try {
+        const jsonMatch =
+          fullResponse.match(/```json\n([\s\S]*?)\n```/) ||
+          fullResponse.match(/```\n([\s\S]*?)\n```/) ||
+          fullResponse.match(/\{[\s\S]*\}/);
+        const resData = JSON.parse(jsonMatch[1]);
+        return resData;
+      } catch (error) {
+        return {
+          success: false,
+          error: "JSON解析失败",
+          rawResponse: error.message,
+        }
+      }
     } catch (error) {
       return {
         success: false,
