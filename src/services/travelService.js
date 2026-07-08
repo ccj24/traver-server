@@ -34,7 +34,6 @@ class TravelService {
   }
   async recommend(city, budget, days) {
     if (budget < 100 || days < 1 || days > 30) {
-      throw new Error("预算不能低于100元，天数必须在1到30天之间");
       return {
         success: false,
         error: "预算不能低于100元，天数必须在1到30天之间",
